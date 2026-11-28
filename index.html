@@ -1,26 +1,93 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1424"><meta name="description" content="داشبورد جامع هواشناسی تهران بر پایه داده‌های Open-Meteo">
-<title>WeatherGuide | هواشناسی تهران</title>
-<link rel="preconnect" href="https://api.open-meteo.com"><link rel="preconnect" href="https://air-quality-api.open-meteo.com">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081321">
+<meta name="description" content="پایش دید افقی و مشاهدات ایستگاه‌های هواشناسی استان تهران بر پایه داده‌های سازمان هواشناسی ایران">
+<title>WeatherGuide | پایش دید افقی ایران</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="header"><div class="brand"><div class="logo">☀</div><div><b>WeatherGuide</b><small>داشبورد جامع هواشناسی تهران</small></div></div><label class="location-picker" for="locationSelect"><span>📍 منطقه</span><select id="locationSelect" aria-label="انتخاب منطقه تهران"><option value="tajrish">تجریش</option><option value="poonak">پونک</option><option value="rey">شهرری</option><option value="resalat">میدان رسالت</option></select></label><div class="head-actions"><span id="connection" class="connection">در حال اتصال…</span><button id="refresh" class="refresh" title="به‌روزرسانی داده‌ها">⟳ <span>به‌روزرسانی</span></button></div></header>
+<header class="header">
+  <a class="brand" href="./" aria-label="WeatherGuide">
+    <span class="logo">◉</span>
+    <span><b>WeatherGuide</b><small>پایش دید افقی ایران</small></span>
+  </a>
+  <div class="head-actions">
+    <span id="connection" class="connection">در حال بررسی داده‌ها…</span>
+    <button id="refresh" class="refresh" type="button">⟳ <span>به‌روزرسانی</span></button>
+  </div>
+</header>
 <main class="container">
-<section class="hero">
-<div class="hero-main"><div class="eyebrow">وضعیت فعلی · تهران</div><div class="hero-temp"><span id="temp">--</span><small>°C</small><span id="weatherIcon" class="hero-icon">🌤️</span></div><h1 id="condition">در حال دریافت اطلاعات…</h1><p id="feels">دمای احساسی: --°</p><div class="hi-low"><span>بیشینه <b id="todayMax">--°</b></span><span>کمینه <b id="todayMin">--°</b></span></div></div>
-<div class="hero-side"><div class="date" id="dateNow">—</div><div class="location" id="currentLocation">📍 تجریش، شمال تهران</div><div class="sun-times"><div><span>طلوع خورشید</span><b id="sunrise">--:--</b></div><div><span>غروب خورشید</span><b id="sunset">--:--</b></div></div><div class="daylight" id="daylight">طول روز: —</div></div>
-</section>
-<section class="section"><div class="section-title"><div><span class="eyebrow">شرایط لحظه‌ای</span><h2>جزئیات هوا</h2></div><small id="weatherUpdated">—</small></div><div id="currentGrid" class="metric-grid"></div></section>
-<section class="section"><div class="section-title"><div><span class="eyebrow">روند کوتاه‌مدت</span><h2>پیش‌بینی ساعتی · ۲۴ ساعت آینده</h2></div><small>به وقت تهران</small></div><div id="hourly" class="hourly"></div></section>
-<section class="section"><div class="section-title"><div><span class="eyebrow">چشم‌انداز هفتگی</span><h2>پیش‌بینی ۷ روز آینده</h2></div></div><div id="daily" class="daily"></div></section>
-<section class="section"><div class="section-title"><div><span class="eyebrow">کیفیت هوا</span><h2>آلودگی و ذرات معلق</h2></div><small id="airUpdated">—</small></div><div id="airSummary" class="air-summary"></div><div id="airGrid" class="metric-grid"></div><div class="aqi-forecast-wrap"><div class="aqi-forecast-title">پیش‌بینی ساعتی شاخص US AQI برای ۴۸ ساعت آینده</div><div id="airForecast" class="aqi-forecast"></div></div><p class="note">شاخص‌های کیفیت هوا، برآورد مدل CAMS هستند و ممکن است با ایستگاه‌های سنجش زمینی تفاوت داشته باشند.</p></section>
-<section class="section"><div class="section-title"><div><span class="eyebrow">تابش خورشید</span><h2>شاخص فرابنفش (UV)</h2></div></div><div id="uv" class="uv-panel"></div></section>
-<section class="section"><div class="section-title"><div><span class="eyebrow">تحلیل خودکار</span><h2>هشدارها و نکات مهم</h2></div></div><div id="alerts" class="alerts"></div></section>
-<section class="section"><div class="section-title"><div><span class="eyebrow">اطلاعات تکمیلی</span><h2>طلوع و غروب ماه و روشنایی روز</h2></div></div><div id="extra" class="metric-grid"></div></section>
-<footer><span>منبع هواشناسی: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></span><span>مدل‌های پیش‌بینی ممکن است با واقعیت اختلاف داشته باشند.</span><span id="lastUpdated">—</span></footer>
-</main><script src="app.js"></script>
-</body></html>
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">مشاهدات ایستگاهی · سازمان هواشناسی ایران</div>
+      <h1>دید افقی تهران</h1>
+      <p>گزارش ایستگاه‌ها، زمان مشاهده و سایر اطلاعات ثبت‌شده در صفحات رسمی IRIMO</p>
+      <div class="hero-meta"><span class="live-dot"></span><span id="snapshotStatus">در انتظار اولین دریافت زنده</span></div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><strong id="visibilityCount">—</strong><span>ایستگاه دارای گزارش دید</span></div>
+      <div class="hero-stat"><strong id="stationCount">—</strong><span>کل ایستگاه‌های استان</span></div>
+      <div class="hero-stat"><strong id="latestFetch">—</strong><span>آخرین دریافت سامانه</span></div>
+    </div>
+  </section>
+
+  <section class="source-strip">
+    <div><span class="source-mark">IRIMO</span><span>منبع اصلی: سازمان هواشناسی کشور</span></div>
+    <a href="https://www.irimo.ir/far/index.php" target="_blank" rel="noopener">مشاهده وب‌سایت رسمی ↗</a>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div><span class="eyebrow">پایش ایستگاه‌ها</span><h2>گزارش دید افقی و شرایط ثبت‌شده</h2></div>
+      <span id="dataSummary" class="muted">—</span>
+    </div>
+    <div class="filters">
+      <input id="stationSearch" type="search" placeholder="جست‌وجوی نام یا شناسه ایستگاه…" aria-label="جست‌وجوی ایستگاه">
+      <select id="stationFilter" aria-label="فیلتر ایستگاه‌ها">
+        <option value="all">همه ایستگاه‌ها</option>
+        <option value="visibility">فقط دارای گزارش دید</option>
+        <option value="missing">بدون مقدار دید</option>
+        <option value="error">دارای خطا در دریافت</option>
+      </select>
+    </div>
+    <div id="stations" class="station-grid">
+      <div class="empty-state">در حال دریافت آخرین داده‌های ذخیره‌شده…</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading"><div><span class="eyebrow">شفافیت داده</span><h2>وضعیت منبع و محدودیت‌ها</h2></div></div>
+    <div class="info-grid">
+      <article class="info-card"><b>نوع داده</b><p>مشاهدهٔ ثبت‌شده در صفحات ایستگاهی IRIMO؛ نه پیش‌بینی مدل و نه دادهٔ METAR.</p></article>
+      <article class="info-card"><b>زمان‌ها</b><p>زمان مشاهده و آخرین به‌روزرسانی همان‌طور که منبع ارائه می‌کند نمایش داده می‌شوند. زمان دریافت سایت نیز جداگانه درج می‌شود.</p></article>
+      <article class="info-card"><b>مقدار ناموجود</b><p>اگر ایستگاه دید افقی گزارش نکرده باشد، مقدار «گزارش نشده» نمایش داده می‌شود؛ مقدار تخمینی جایگزین نمی‌شود.</p></article>
+      <article class="info-card"><b>تأخیر منبع</b><p>داده‌های IRIMO ممکن است چند دقیقه یا بیشتر از زمان دریافت عقب باشند. تازه بودن دریافت، لزوماً به معنی تازه بودن مشاهده نیست.</p></article>
+    </div>
+    <details class="setup-help">
+      <summary>چرا ممکن است هنوز داده‌ای نمایش داده نشود؟</summary>
+      <p>سایت IRIMO فقط به IP ایران پاسخ می‌دهد. دریافت خودکار این صفحه از طریق GitHub Actions انجام می‌شود و برای آن باید یک پراکسی ایرانی در تنظیمات مخزن ثبت شود.</p>
+      <ol>
+        <li>در GitHub وارد بخش Settings مخزن WeatherGuide شوید.</li>
+        <li>از Secrets and variables ← Actions یک Repository secret بسازید.</li>
+        <li>نام آن را دقیقاً <code>IRAN_WEATHER_MCP_PROXY</code> بگذارید و مقدار آن را نشانی پراکسی HTTP یا SOCKS معتبر ایرانی وارد کنید.</li>
+        <li>از زبانه Actions، گردش‌کار Update IRIMO visibility observations را با Run workflow اجرا کنید.</li>
+      </ol>
+      <a href="https://github.com/mehdi5naderi-sudo/WeatherGuide/actions/workflows/update-irimo.yml" target="_blank" rel="noopener">رفتن به اجرای دریافت داده‌ها ↗</a>
+    </details>
+  </section>
+
+  <footer>
+    <span>داده: <a href="https://www.irimo.ir/far/index.php" target="_blank" rel="noopener">IRIMO</a></span>
+    <span>استخراج داده: <a href="https://github.com/sepehr071/iran-weather-mcp" target="_blank" rel="noopener">iran-weather-mcp</a></span>
+    <span id="footerUpdated">—</span>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
