@@ -1,0 +1,14 @@
+{
+  "source": "IRIMO",
+  "source_url": "https://www.irimo.ir/far/index.php",
+  "parser_project": "https://github.com/sepehr071/iran-weather-mcp",
+  "fetched_at": null,
+  "fetched_at_tehran": null,
+  "province": "تهران",
+  "stations": [],
+  "station_count": 0,
+  "success_count": 0,
+  "error_count": 0,
+  "visibility_count": 0,
+  "note": "هنوز اولین دریافت زنده انجام نشده است. برای دریافت داده، اتصال پراکسی ایرانی باید در GitHub تنظیم شود."
+}
