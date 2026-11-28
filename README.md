@@ -1,34 +1,44 @@
-# WeatherGuide — Tehran Weather Dashboard
+# WeatherGuide — پایش دید افقی ایستگاه‌های ایران
 
-A Persian, responsive weather dashboard for Tehran, powered by Open-Meteo.
+این نسخه از WeatherGuide فعلاً روی **دید افقی و مشاهدات واقعی ایستگاه‌های استان تهران** از صفحات سازمان هواشناسی ایران (IRIMO) متمرکز است.
 
-## Features
-- Current conditions: temperature, feels-like, humidity, dew point, pressure, cloud cover, precipitation, wind, gusts and visibility.
-- 24-hour hourly forecast.
-- 7-day daily forecast with high/low temperatures, precipitation chance, wind and weather codes.
-- Sunrise, sunset, daylight duration, moonrise and moonset.
-- UV index and solar radiation.
-- Air quality: US AQI / European AQI, PM2.5, PM10, ozone, NO2, SO2, CO, dust and aerosol optical depth when provided by the model.
-- Automatic weather alerts based on forecast thresholds.
-- Persian RTL interface and Tehran local time.
-- Manual refresh; weather and air quality requests run in parallel. Air quality failure does not block the weather dashboard.
+## منبع داده
 
-## Data sources
-- Forecast API: https://open-meteo.com/en/docs
-- Air Quality API: https://open-meteo.com/en/docs/air-quality-api
+- منبع اصلی: [سازمان هواشناسی ایران](https://www.irimo.ir/far/index.php)
+- استخراج‌کننده: [iran-weather-mcp](https://github.com/sepehr071/iran-weather-mcp) (پروژهٔ غیررسمی و فقط‌خواندنی)
+- داده‌ها از صفحات HTML ایستگاه‌ها استخراج می‌شوند؛ این منبع API رسمی و مستند نیست.
+- برای هر ایستگاه، صفحهٔ وضعیت فعلی خوانده می‌شود و تمام فیلدهای برگشتی، از جمله دید افقی، دما، رطوبت، باد، بارش ۲۴ ساعته، زمان مشاهده، زمان به‌روزرسانی و پیش‌بینی سه‌بازه‌ای در JSON ذخیره می‌شوند.
+- ایستگاه‌های استان تهران از ابزار `wx_province` دریافت می‌شوند؛ سپس ابزار `wx_weather` برای هر شناسهٔ ایستگاه اجرا می‌شود.
+- مقدار دید ناموجود به‌صورت null/«گزارش نشده» باقی می‌ماند. هیچ مقدار مدل، METAR یا تخمینی با مشاهدهٔ IRIMO مخلوط نمی‌شود.
 
-The app is static and can be hosted on GitHub Pages. No API key is required for non-commercial use under Open-Meteo's applicable terms. Always review the provider's current attribution and usage requirements.
+## نحوه به‌روزرسانی
 
-## Files
-- index.html — page structure
-- styles.css — responsive dashboard styling
-- app.js — Open-Meteo requests, rendering and alert rules
+GitHub Actions هر ساعت در دقیقهٔ ۱۷ اجرا می‌شود و با اجرای دستی نیز قابل راه‌اندازی است. خروجی در `data/irimo-visibility.json` ذخیره و برای GitHub Pages منتشر می‌شود.
 
-## Complete API data explorer
-- Requests a broad set of documented Open-Meteo forecast variables, including precipitation types/probabilities, soil, radiation, atmospheric stability, pressure-level and wind-height data where supported.
-- Requests the documented air-quality and pollutant variables, including AQI sub-indices, gases, dust, aerosols and pollen where available.
-- Shows every returned API field, units, metadata and the full raw JSON/time series for the selected Tehran point.
-- Availability depends on the selected model, region and season; missing model variables are not fabricated.
+**پیش‌نیاز ضروری:** IRIMO فقط به IP ایران پاسخ می‌دهد. در مخزن GitHub به مسیر Settings → Secrets and variables → Actions بروید و یک Repository secret با نام دقیق `IRAN_WEATHER_MCP_PROXY` بسازید. مقدار آن باید URL یک پراکسی HTTP یا SOCKS معتبر با خروجی IP ایران باشد. سپس از Actions، گردش‌کار **Update IRIMO visibility observations** را با Run workflow اجرا کنید.
 
-## Notes
-Forecast and air-quality values are model estimates, not direct observations from every street or a substitute for official warnings. Some variables may be unavailable at certain times or locations; unavailable values are displayed as dashes.
+بدون این secret، GitHub-hosted runner خارج از ایران به منبع دسترسی نخواهد داشت و فایل دادهٔ قبلی دست‌نخورده می‌ماند.
+
+## ساختار
+
+- `index.html`: داشبورد فارسی دید افقی
+- `app.js`: نمایش و فیلتر ایستگاه‌ها و دادهٔ خام
+- `styles.css`: ظاهر واکنش‌گرا
+- `scripts/fetch_irimo.py`: دریافت تمام ایستگاه‌های استان تهران و ذخیرهٔ JSON
+- `.github/workflows/update-irimo.yml`: به‌روزرسانی ساعتی و دستی
+- `data/irimo-visibility.json`: آخرین snapshot منتشرشده
+
+## محدودیت‌ها
+
+- این منبع ساعت‌به‌ساعت یا سریع‌تر به‌روزرسانی می‌شود، اما ممکن است زمان مشاهدهٔ یک ایستگاه قدیمی‌تر باشد.
+- ابزار MCP دادهٔ تاریخی و پیش‌بینی ساعتی ندارد.
+- تعداد ایستگاه‌ها و وجود فیلد دید به گزارش‌هایی که خود IRIMO برای هر ایستگاه منتشر می‌کند وابسته است.
+- پروژهٔ استخراج‌کننده تحت مجوز PolyForm Noncommercial است؛ استفادهٔ شخصی و غیرتجاری مجاز است و استفادهٔ تجاری نیازمند مجوز جداگانه است.
+- GitHub Pages فقط نمایش‌دهندهٔ JSON منتشرشده است و مستقیماً به IRIMO متصل نمی‌شود.
+
+## اجرای محلی
+
+```bash
+python -m pip install iran-weather-mcp==0.1.1
+IRAN_WEATHER_MCP_PROXY="http://USER:PASS@HOST:PORT" python scripts/fetch_irimo.py
+```
